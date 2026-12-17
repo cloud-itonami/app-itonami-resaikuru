@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MaterialLot } from './MaterialLot.js';
+import type { RecoveredResource } from './RecoveredResource.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,35 @@ import type {
 
 export namespace ProcessingRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
-    | 'evidenceKind'
-    | 'evidenceRef'
-    | 'facilityRef'
-    | 'outcome'
-    | 'processNoteCode'
-    | 'processType'
-    | 'runId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'facilityId'
+    | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'outputWeightKg'
+    | 'repositoryAnchorId'
+    | 'runCode'
+    | 'runStatus'
     | 'startedAt'
-    | 'status'
-    | 'updatedAt';
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly processingRun: MaterialLot.ObjectSet;
+    readonly processingRun: $SingleLinkAccessor<MaterialLot>;
+    readonly producingRun: RecoveredResource.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,45 +56,69 @@ export namespace ProcessingRun {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceKind'
+     *   display name: 'CreatedAt'
      */
-    readonly evidenceKind: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceRef'
+     *   display name: 'EgressPermitted'
      */
-    readonly evidenceRef: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FacilityRef'
+     *   display name: 'EntityId'
      */
-    readonly facilityRef: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Outcome'
+     *   display name: 'ExecutionMode'
      */
-    readonly outcome: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessNoteCode'
+     *   display name: 'FacilityId'
      */
-    readonly processNoteCode: $PropType['string'] | undefined;
+    readonly facilityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessType'
+     *   display name: 'GovernanceStatus'
      */
-    readonly processType: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutputWeightKg'
+     */
+    readonly outputWeightKg: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunCode'
+     */
+    readonly runCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunStatus'
+     */
+    readonly runStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,15 +128,15 @@ export namespace ProcessingRun {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
-     */
-    readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -121,16 +158,16 @@ export interface ProcessingRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProcessingRun';
-  primaryKeyApiName: 'runId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProcessingRun.ObjectSet;
     props: ProcessingRun.Props;
     linksType: ProcessingRun.Links;
     strictProps: ProcessingRun.StrictProps;
-    requiredProps: 'runId';
+    requiredProps: 'entityId';
     apiName: 'ProcessingRun';
-    description: 'A facility operation over one or more material lots. Inputs and outputs are explicit links. Start/completion timestamps and outcome remain unknown until recorded and are never defaulted.';
+    description: 'An operational run that processes one or more material lots through a recycling or recovery facility.';
     displayName: 'Processing Run';
     icon: {
       type: 'blueprint';
@@ -138,15 +175,26 @@ export interface ProcessingRun extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      processingRun: $ObjectMetadata.Link<MaterialLot, true>;
+      processingRun: $ObjectMetadata.Link<MaterialLot, false>;
+      producingRun: $ObjectMetadata.Link<RecoveredResource, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -156,45 +204,69 @@ export interface ProcessingRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceKind'
+       *   display name: 'CreatedAt'
        */
-      evidenceKind: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceRef'
+       *   display name: 'EgressPermitted'
        */
-      evidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FacilityRef'
+       *   display name: 'EntityId'
        */
-      facilityRef: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Outcome'
+       *   display name: 'ExecutionMode'
        */
-      outcome: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessNoteCode'
+       *   display name: 'FacilityId'
        */
-      processNoteCode: $PropertyDef<'string', 'nullable', 'single'>;
+      facilityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessType'
+       *   display name: 'GovernanceStatus'
        */
-      processType: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutputWeightKg'
+       */
+      outputWeightKg: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunCode'
+       */
+      runCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunStatus'
+       */
+      runStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,19 +276,19 @@ export interface ProcessingRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
-       */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ProcessingRun';
     status: 'ACTIVE';
-    titleProperty: 'runId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -226,7 +298,7 @@ export const ProcessingRun = {
   type: 'object',
   apiName: 'ProcessingRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProcessingRun',

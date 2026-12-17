@@ -1,12 +1,6 @@
-export { assignMaterialLotRunRelations } from './actions/assignMaterialLotRunRelations.js';
 export { recordCollectionIntake } from './actions/recordCollectionIntake.js';
 export { recordCustodyHandover } from './actions/recordCustodyHandover.js';
 export { recordMaterialLot } from './actions/recordMaterialLot.js';
-export { recordMaterialLotQuality } from './actions/recordMaterialLotQuality.js';
 export { recordProcessingRun } from './actions/recordProcessingRun.js';
 export { recordRecoveredResource } from './actions/recordRecoveredResource.js';
-export { updateCustodyHandover } from './actions/updateCustodyHandover.js';
-export { updateIntakeStatus } from './actions/updateIntakeStatus.js';
 export { updateMaterialLotStatus } from './actions/updateMaterialLotStatus.js';
-export { updateProcessingRun } from './actions/updateProcessingRun.js';
-export { updateRecoveredResource } from './actions/updateRecoveredResource.js';

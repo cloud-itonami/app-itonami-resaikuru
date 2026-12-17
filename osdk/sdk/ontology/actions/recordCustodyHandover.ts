@@ -11,8 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordCustodyHandover {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    evidenceKind: {
-      displayName: 'EvidenceKind';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -20,41 +38,65 @@ export namespace recordCustodyHandover {
     evidenceRef: {
       displayName: 'EvidenceRef';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    fromPartyRef: {
-      displayName: 'FromPartyRef';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    handedOverAt: {
-      displayName: 'HandedOverAt';
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    handoverCode: {
+      displayName: 'HandoverCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    handoverStatus: {
+      displayName: 'HandoverStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    transferTimestamp: {
+      displayName: 'TransferTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    handoverId: {
-      displayName: 'HandoverId';
+    transferWeightKg: {
+      displayName: 'TransferWeightKg';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'double';
     };
-    lotId: {
-      displayName: 'LotId';
+    updatedAt: {
+      displayName: 'UpdatedAt';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'timestamp';
     };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    toPartyRef: {
-      displayName: 'ToPartyRef';
+    validationDigest: {
+      displayName: 'ValidationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -62,30 +104,44 @@ export namespace recordCustodyHandover {
   };
 
   /**
-   * Record an evidence-linked operational handover between organization references for one or more lots. This action does not assert legal title transfer or regulatory compliance.
+   * Creates a new custody handover event with evidence reference and transfer details.
    */
   export interface Params {
-    readonly evidenceKind: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly evidenceRef: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly fromPartyRef: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly handedOverAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly handoverId: ActionParam.PrimitiveType<'string'>;
+    readonly evidenceRef?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lotId: ActionParam.PrimitiveType<'string'>;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly toPartyRef: ActionParam.PrimitiveType<'string'>;
+    readonly handoverCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly handoverStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly transferTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly transferWeightKg?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an evidence-linked operational handover between organization references for one or more lots. This action does not assert legal title transfer or regulatory compliance.
+     * Creates a new custody handover event with evidence reference and transfer details.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordCustodyHandover.Params,
@@ -100,20 +156,32 @@ export namespace recordCustodyHandover {
 }
 
 /**
- * Record an evidence-linked operational handover between organization references for one or more lots. This action does not assert legal title transfer or regulatory compliance.
- * @param {ActionParam.PrimitiveType<"string">} evidenceKind
- * @param {ActionParam.PrimitiveType<"string">} evidenceRef
- * @param {ActionParam.PrimitiveType<"string">} fromPartyRef
- * @param {ActionParam.PrimitiveType<"timestamp">} handedOverAt
- * @param {ActionParam.PrimitiveType<"string">} handoverId
- * @param {ActionParam.PrimitiveType<"string">} lotId
- * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"string">} toPartyRef
+ * Creates a new custody handover event with evidence reference and transfer details.
+ *
+ * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
+ * can change the behavior of the applied action. If prefills are configured, null prevents them
+ * from being applied. If a parameter modifies an object's property, null will clear the data from
+ * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [evidenceRef]
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} handoverCode
+ * @param {ActionParam.PrimitiveType<"string">} handoverStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} transferTimestamp
+ * @param {ActionParam.PrimitiveType<"double">} [transferWeightKg]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordCustodyHandover extends ActionDefinition<recordCustodyHandover.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordCustodyHandover';
-    description: 'Record an evidence-linked operational handover between organization references for one or more lots. This action does not assert legal title transfer or regulatory compliance.';
+    description: 'Creates a new custody handover event with evidence reference and transfer details.';
     displayName: 'Record Custody Handover';
     modifiedEntities: {
       CustodyHandover: {

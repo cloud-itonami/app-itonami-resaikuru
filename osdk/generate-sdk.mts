@@ -2,42 +2,92 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { generateClientSdkVersionTwoPointZero } from "@osdk/generator";
 import { OntologyIrToFullMetadataConverter } from "@osdk/generator-converters.ontologyir";
-
-export const ONTOLOGY_RID = "ri.ontology.main.ontology.app-itonami-resaikuru";
-export const ONTOLOGY_API_NAME = "app-itonami-resaikuru";
-export const ONTOLOGY_DISPLAY_NAME = "Resaikuru Resource Recovery Operations Ontology";
-export const ONTOLOGY_DESCRIPTION =
-  "MTS-first Palantir OSDK operational trace ontology for recycling collection intake, material lots, processing runs, recovered resources, and evidence-linked custody handovers. It records operations and does not decide permits, compliance, legal title, payment, or physical safety.";
+import {
+  ONTOLOGY_API_NAME,
+  ONTOLOGY_DISPLAY_NAME,
+  ONTOLOGY_RID,
+  ONTOLOGY_SUMMARY,
+  SDK_PACKAGE_NAME,
+} from "./constants.mts";
 
 type OntologyIr = Parameters<typeof OntologyIrToFullMetadataConverter.getFullMetadataFromIr>[0];
 
-export interface SdkTreeFile { path: string; bytes: Buffer }
-export interface SdkManifest {
-  ontologyRid: string;
-  ontologyApiName: string;
-  ontologyDisplayName: string;
-  ontologySha256: string;
-  sdkTreeSha256: string;
-  fileCount: number;
-  objectTypeCount: number;
-  linkTypeCount: number;
-  actionTypeCount: number;
-  files: Array<{ path: string; sha256: string }>;
+function mergeImportedIntoOntologyIr(raw: { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> }): OntologyIr {
+  const ont = structuredClone(raw.ontology);
+  const imp = raw.importedOntology;
+  if (!imp) return ont;
+  return {
+    ...ont,
+    objectTypes: { ...(imp.objectTypes ?? {}), ...(ont.objectTypes ?? {}) },
+    interfaceTypes: { ...(imp.interfaceTypes ?? {}), ...(ont.interfaceTypes ?? {}) },
+    sharedPropertyTypes: { ...(imp.sharedPropertyTypes ?? {}), ...(ont.sharedPropertyTypes ?? {}) },
+    linkTypes: { ...(imp.linkTypes ?? {}), ...(ont.linkTypes ?? {}) },
+    actionTypes: { ...(imp.actionTypes ?? {}), ...(ont.actionTypes ?? {}) },
+  };
 }
 
 const osdkDir = import.meta.dirname;
-const repoRoot = resolve(osdkDir, "..");
-const makerBin = join(repoRoot, "node_modules", ".bin", "maker");
+const writeMode = process.argv.includes("--write");
+const makerEntry = join(osdkDir, "node_modules", "@osdk", "maker", "bin", "maker.mjs");
+const nodeMajor = Number(process.versions.node.split(".")[0]);
 
-export function sha256Hex(data: Buffer | string): string {
-  return createHash("sha256").update(data).digest("hex");
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => canonicalize(item));
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const prop = (value as Record<string, unknown>)[key];
+      if (prop !== undefined) out[key] = canonicalize(prop);
+    }
+    return out;
+  }
+  return value;
 }
 
-export async function listSdkTreeFiles(directory: string): Promise<SdkTreeFile[]> {
+async function generateInto(directory: string) {
+  const ontologyPath = join(directory, "ontology.json");
+  const nodeArgs = nodeMajor < 24 ? ["--experimental-strip-types", "--no-warnings", makerEntry] : [makerEntry];
+  execFileSync(process.execPath, [...nodeArgs, "-i", join(osdkDir, "ontology.mts"), "-o", ontologyPath], {
+    cwd: directory,
+    stdio: "inherit",
+  });
+
+  const rawOntologyJson = await readFile(ontologyPath, "utf8");
+  const parsedRaw = JSON.parse(rawOntologyJson) as { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> };
+  const mergedIr = mergeImportedIntoOntologyIr(parsedRaw);
+  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(mergedIr);
+  metadata.ontology = {
+    ...metadata.ontology,
+    rid: ONTOLOGY_RID,
+    apiName: ONTOLOGY_API_NAME,
+    displayName: ONTOLOGY_DISPLAY_NAME,
+    description: ONTOLOGY_SUMMARY,
+  };
+
+  const metadataJson = `${JSON.stringify(canonicalize(metadata), null, 2)}\n`;
+  const sdkDir = join(directory, "sdk");
+
+  await generateClientSdkVersionTwoPointZero(
+    metadata,
+    SDK_PACKAGE_NAME,
+    {
+      async mkdir(dirPath, options) {
+        await mkdir(dirPath, options);
+      },
+      readdir,
+      writeFile,
+    },
+    sdkDir,
+    "module",
+  );
+
+  return { rawOntologyJson, metadataJson, sdkDir };
+}
+
+async function listFiles(directory: string) {
   const entries = (await readdir(directory, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => {
@@ -45,109 +95,83 @@ export async function listSdkTreeFiles(directory: string): Promise<SdkTreeFile[]
       return (relDir ? join(relDir, entry.name) : entry.name).replaceAll("\\", "/");
     })
     .filter((rel) => rel !== "dist" && !rel.startsWith("dist/"))
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort();
   return Promise.all(entries.map(async (rel) => ({ path: rel, bytes: await readFile(join(directory, rel)) })));
 }
 
-export function computeSdkTreeSha256(files: readonly SdkTreeFile[]): string {
+function digestFiles(files: Array<{ path: string; bytes: Buffer }>): string {
   const hash = createHash("sha256");
-  for (const { path, bytes } of files) hash.update(`${path}\0${bytes.length}\0`).update(bytes);
+  for (const { path, bytes } of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
+    hash.update(`sdk/${path}\0${bytes.length}\0`).update(bytes);
+  }
   return hash.digest("hex");
 }
 
-async function generateInto(directory: string) {
-  const ontologyPath = join(directory, "ontology.json");
-  execFileSync(makerBin, [
-    "--input", join(osdkDir, "ontology.mts"),
-    "--output", ontologyPath,
-    "--lockfile", join(directory, "schema-lock.json"),
-  ], { cwd: directory, stdio: "inherit" });
-  const rawOntologyJson = await readFile(ontologyPath, "utf8");
-  const { ontology } = JSON.parse(rawOntologyJson) as { ontology: OntologyIr };
-  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(structuredClone(ontology));
-  metadata.ontology = {
-    ...metadata.ontology,
-    rid: ONTOLOGY_RID,
-    apiName: ONTOLOGY_API_NAME,
-    displayName: ONTOLOGY_DISPLAY_NAME,
-    description: ONTOLOGY_DESCRIPTION,
-  };
-  const sdkDir = join(directory, "sdk");
-  await generateClientSdkVersionTwoPointZero(metadata, `${ONTOLOGY_API_NAME}/1`, {
-    async mkdir(dirPath, options) { await mkdir(dirPath, options); },
-    readdir,
-    writeFile,
-  }, sdkDir, "module");
-  const files = await listSdkTreeFiles(sdkDir);
-  const ontologySha256 = sha256Hex(rawOntologyJson);
-  const sdkTreeSha256 = computeSdkTreeSha256(files);
-  const manifest: SdkManifest = {
-    ontologyRid: ONTOLOGY_RID,
-    ontologyApiName: ONTOLOGY_API_NAME,
-    ontologyDisplayName: ONTOLOGY_DISPLAY_NAME,
-    ontologySha256,
-    sdkTreeSha256,
-    fileCount: files.length,
-    objectTypeCount: Object.keys(metadata.objectTypes).length,
-    linkTypeCount: Object.values(metadata.objectTypes).reduce((sum, objectType) => sum + objectType.linkTypes.length, 0),
-    actionTypeCount: Object.keys(metadata.actionTypes).length,
-    files: files.map(({ path, bytes }) => ({ path: `sdk/${path}`, sha256: sha256Hex(bytes) })),
-  };
-  return {
-    rawOntologyJson,
-    sdkDir,
-    files,
-    ontologySha256,
-    sdkTreeSha256,
-    manifest,
-    manifestJson: `${JSON.stringify(manifest, null, 2)}\n`,
-  };
-}
+const workRoot = await mkdtemp(join(tmpdir(), "itonami-osdk-gen-"));
+const firstDir = join(workRoot, "first");
+const secondDir = join(workRoot, "second");
+await mkdir(firstDir, { recursive: true });
+await mkdir(secondDir, { recursive: true });
 
-export async function runGenerateSdk(writeMode: boolean): Promise<SdkManifest> {
-  const workRoot = await mkdtemp(join(tmpdir(), "resaikuru-osdk-"));
-  const firstDir = join(workRoot, "first");
-  const secondDir = join(workRoot, "second");
-  await mkdir(firstDir, { recursive: true });
-  await mkdir(secondDir, { recursive: true });
-  try {
-    const first = await generateInto(firstDir);
-    const second = await generateInto(secondDir);
-    if (
-      first.rawOntologyJson !== second.rawOntologyJson ||
-      first.ontologySha256 !== second.ontologySha256 ||
-      first.sdkTreeSha256 !== second.sdkTreeSha256 ||
-      first.files.length !== second.files.length ||
-      first.files.some(({ path, bytes }, index) => path !== second.files[index].path || !bytes.equals(second.files[index].bytes))
-    ) throw new Error("Isolated OSDK generation runs produced non-deterministic outputs");
-
-    const targetOntologyJson = join(osdkDir, "ontology.json");
-    const targetManifestJson = join(osdkDir, "sdk-manifest.json");
-    const targetSdkDir = join(osdkDir, "sdk");
-    if (writeMode) {
-      await writeFile(targetOntologyJson, first.rawOntologyJson, "utf8");
-      await writeFile(targetManifestJson, first.manifestJson, "utf8");
-      await rm(targetSdkDir, { recursive: true, force: true });
-      await cp(first.sdkDir, targetSdkDir, { recursive: true });
-      console.log(`[osdk:generate] wrote ontology.json (${first.ontologySha256}), sdk-manifest.json, and ${first.files.length} SDK files (sdkTreeSha256=${first.sdkTreeSha256})`);
-    } else {
-      const committedOntology = await readFile(targetOntologyJson, "utf8").catch(() => undefined);
-      if (committedOntology !== first.rawOntologyJson) throw new Error("Checked-in osdk/ontology.json differs from @osdk/maker output; run pnpm run generate");
-      const committedManifest = await readFile(targetManifestJson, "utf8").catch(() => undefined);
-      if (committedManifest !== first.manifestJson) throw new Error("Checked-in osdk/sdk-manifest.json differs from generated manifest; run pnpm run generate");
-      const committedFiles = await listSdkTreeFiles(targetSdkDir).catch(() => []);
-      if (
-        committedFiles.length !== first.files.length ||
-        first.files.some(({ path, bytes }, index) => path !== committedFiles[index].path || !bytes.equals(committedFiles[index].bytes))
-      ) throw new Error("Checked-in osdk/sdk/** differs from @osdk/generator output; run pnpm run generate");
-      console.log(`[osdk:check] verified ${committedFiles.length} SDK files + ontology.json + sdk-manifest.json (ontologySha256=${first.ontologySha256}, sdkTreeSha256=${first.sdkTreeSha256})`);
-    }
-    return first.manifest;
-  } finally {
-    await rm(workRoot, { recursive: true, force: true });
+try {
+  const first = await generateInto(firstDir);
+  const second = await generateInto(secondDir);
+  const firstFiles = await listFiles(first.sdkDir);
+  const secondFiles = await listFiles(second.sdkDir);
+  const firstTreeSha = digestFiles(firstFiles);
+  const secondTreeSha = digestFiles(secondFiles);
+  if (
+    first.rawOntologyJson !== second.rawOntologyJson ||
+    first.metadataJson !== second.metadataJson ||
+    firstTreeSha !== secondTreeSha
+  ) {
+    throw new Error("Non-deterministic OSDK generation output detected");
   }
-}
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await runGenerateSdk(process.argv.includes("--write"));
+  const ontologySha256 = createHash("sha256").update(first.rawOntologyJson, "utf8").digest("hex");
+  const ontologyMetadataSha256 = createHash("sha256").update(first.metadataJson, "utf8").digest("hex");
+  const sdkManifestJson = `${JSON.stringify(
+    {
+      ontologyRid: ONTOLOGY_RID,
+      ontologyApiName: ONTOLOGY_API_NAME,
+      ontologySha256,
+      ontologyMetadataSha256,
+      sdkTreeSha256: firstTreeSha,
+      fileCount: firstFiles.length,
+      files: firstFiles.map(({ path, bytes }) => ({
+        path: `sdk/${path}`,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      })),
+    },
+    null,
+    2,
+  )}\n`;
+
+  const targetOnt = join(osdkDir, "ontology.json");
+  const targetMeta = join(osdkDir, "ontology-metadata.json");
+  const targetManifest = join(osdkDir, "sdk-manifest.json");
+  const targetSdk = join(osdkDir, "sdk");
+
+  if (writeMode) {
+    await writeFile(targetOnt, first.rawOntologyJson, "utf8");
+    await writeFile(targetMeta, first.metadataJson, "utf8");
+    await writeFile(targetManifest, sdkManifestJson, "utf8");
+    await rm(targetSdk, { recursive: true, force: true });
+    await cp(first.sdkDir, targetSdk, { recursive: true });
+    console.log(`Generated ${firstFiles.length} SDK files + ontology.json + ontology-metadata.json + sdk-manifest.json`);
+  } else {
+    const curOnt = await readFile(targetOnt, "utf8").catch(() => undefined);
+    const curMeta = await readFile(targetMeta, "utf8").catch(() => undefined);
+    const curManifest = await readFile(targetManifest, "utf8").catch(() => undefined);
+    if (curOnt !== first.rawOntologyJson || curMeta !== first.metadataJson || curManifest !== sdkManifestJson) {
+      throw new Error("Checked-in OSDK artifacts differ from Maker/Generator output");
+    }
+    const curFiles = await listFiles(targetSdk).catch(() => []);
+    if (digestFiles(curFiles) !== firstTreeSha) {
+      throw new Error("Checked-in osdk/sdk differs from generated SDK tree");
+    }
+    console.log(`Verified ${curFiles.length} SDK files + ontology.json byte-for-byte (${ontologySha256})`);
+  }
+} finally {
+  await rm(workRoot, { recursive: true, force: true });
 }

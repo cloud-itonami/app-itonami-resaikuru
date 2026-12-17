@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MaterialLot } from './MaterialLot.js';
+import type { ProcessingRun } from './ProcessingRun.js';
+import type { CustodyHandover } from './CustodyHandover.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,117 +18,118 @@ import type {
 
 export namespace RecoveredResource {
   export type PropertyKeys =
-    | 'destinationReadiness'
-    | 'destinationReadinessEvidenceRef'
-    | 'evidencedQuantity'
-    | 'evidencedUnit'
-    | 'evidenceKind'
-    | 'evidenceRef'
-    | 'grade'
-    | 'gradeEvidenceRef'
-    | 'gradeStatus'
-    | 'observedAt'
-    | 'outputLotId'
-    | 'outputMaterialCode'
-    | 'quantityObservation'
-    | 'resourceId'
-    | 'status';
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'destination'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'recoveryTimestamp'
+    | 'repositoryAnchorId'
+    | 'resourceCode'
+    | 'resourceType'
+    | 'updatedAt'
+    | 'validationDigest'
+    | 'weightKg';
 
   export interface Links {
-    readonly recoveredResources: $SingleLinkAccessor<MaterialLot>;
+    readonly recoveredResources: $SingleLinkAccessor<ProcessingRun>;
+    readonly transferredResources: CustodyHandover.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'DestinationReadiness'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly destinationReadiness: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DestinationReadinessEvidenceRef'
+     *   display name: 'CreatedAt'
      */
-    readonly destinationReadinessEvidenceRef: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidencedQuantity'
+     *   display name: 'Destination'
      */
-    readonly evidencedQuantity: $PropType['double'] | undefined;
+    readonly destination: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidencedUnit'
+     *   display name: 'EgressPermitted'
      */
-    readonly evidencedUnit: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceKind'
+     *   display name: 'EntityId'
      */
-    readonly evidenceKind: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceRef'
+     *   display name: 'ExecutionMode'
      */
-    readonly evidenceRef: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Grade'
+     *   display name: 'GovernanceStatus'
      */
-    readonly grade: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GradeEvidenceRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly gradeEvidenceRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GradeStatus'
+     *   display name: 'RecoveryTimestamp'
      */
-    readonly gradeStatus: $PropType['string'] | undefined;
+    readonly recoveryTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputLotId'
+     *   display name: 'ResourceCode'
      */
-    readonly outputLotId: $PropType['string'] | undefined;
+    readonly resourceCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputMaterialCode'
+     *   display name: 'ResourceType'
      */
-    readonly outputMaterialCode: $PropType['string'] | undefined;
+    readonly resourceType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityObservation'
+     *   display name: 'UpdatedAt'
      */
-    readonly quantityObservation: $PropType['string'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResourceId'
+     *   display name: 'ValidationDigest'
      */
-    readonly resourceId: $PropType['string'];
+    readonly validationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'WeightKg'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly weightKg: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -149,16 +151,16 @@ export interface RecoveredResource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RecoveredResource';
-  primaryKeyApiName: 'resourceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RecoveredResource.ObjectSet;
     props: RecoveredResource.Props;
     linksType: RecoveredResource.Links;
     strictProps: RecoveredResource.StrictProps;
-    requiredProps: 'resourceId';
+    requiredProps: 'entityId';
     apiName: 'RecoveredResource';
-    description: 'A recovered material output from a processing run. Quantity, grade and destination readiness are recorded only when evidenced. Grade is an attribute of a recovered resource and never an inferred quality claim.';
+    description: 'A recovered material output produced by a processing run, ready for downstream use or sale.';
     displayName: 'Recovered Resource';
     icon: {
       type: 'blueprint';
@@ -166,109 +168,114 @@ export interface RecoveredResource extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      recoveredResources: $ObjectMetadata.Link<MaterialLot, false>;
+      recoveredResources: $ObjectMetadata.Link<ProcessingRun, false>;
+      transferredResources: $ObjectMetadata.Link<CustodyHandover, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'resourceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'DestinationReadiness'
+       *   display name: 'CanonicalTargetId'
        */
-      destinationReadiness: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DestinationReadinessEvidenceRef'
+       *   display name: 'CreatedAt'
        */
-      destinationReadinessEvidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidencedQuantity'
+       *   display name: 'Destination'
        */
-      evidencedQuantity: $PropertyDef<'double', 'nullable', 'single'>;
+      destination: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidencedUnit'
+       *   display name: 'EgressPermitted'
        */
-      evidencedUnit: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceKind'
+       *   display name: 'EntityId'
        */
-      evidenceKind: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceRef'
+       *   display name: 'ExecutionMode'
        */
-      evidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Grade'
+       *   display name: 'GovernanceStatus'
        */
-      grade: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GradeEvidenceRef'
+       *   display name: 'OntologyVerificationState'
        */
-      gradeEvidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GradeStatus'
+       *   display name: 'RecoveryTimestamp'
        */
-      gradeStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      recoveryTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputLotId'
+       *   display name: 'ResourceCode'
        */
-      outputLotId: $PropertyDef<'string', 'nullable', 'single'>;
+      resourceCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputMaterialCode'
+       *   display name: 'ResourceType'
        */
-      outputMaterialCode: $PropertyDef<'string', 'nullable', 'single'>;
+      resourceType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityObservation'
+       *   display name: 'UpdatedAt'
        */
-      quantityObservation: $PropertyDef<'string', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResourceId'
+       *   display name: 'ValidationDigest'
        */
-      resourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'WeightKg'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      weightKg: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.RecoveredResource';
     status: 'ACTIVE';
-    titleProperty: 'resourceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -278,7 +285,7 @@ export const RecoveredResource = {
   type: 'object',
   apiName: 'RecoveredResource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'resourceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RecoveredResource',
