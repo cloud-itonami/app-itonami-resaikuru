@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MaterialLot } from './MaterialLot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,89 +19,126 @@ import type {
 
 export namespace CollectionIntake {
   export type PropertyKeys =
-    | 'declaredMaterialCode'
-    | 'declaredQuantity'
-    | 'declaredUnit'
-    | 'evidenceKind'
-    | 'evidenceRef'
-    | 'intakeId'
-    | 'offeredDescriptionCode'
-    | 'receivedAt'
-    | 'sourceCategory'
-    | 'status'
-    | 'updatedAt';
+    | 'canonicalTargetId'
+    | 'collectionPoint'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'grossWeightKg'
+    | 'intakeCode'
+    | 'intakeStatus'
+    | 'intakeTimestamp'
+    | 'notes'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly collectionIntake: MaterialLot.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceIntakes: MaterialLot.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredMaterialCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly declaredMaterialCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredQuantity'
+     *   display name: 'CollectionPoint'
      */
-    readonly declaredQuantity: $PropType['double'] | undefined;
+    readonly collectionPoint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredUnit'
+     *   display name: 'CreatedAt'
      */
-    readonly declaredUnit: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceKind'
+     *   display name: 'EgressPermitted'
      */
-    readonly evidenceKind: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceRef'
+     *   display name: 'EntityId'
      */
-    readonly evidenceRef: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'IntakeId'
+     *   display name: 'ExecutionMode'
      */
-    readonly intakeId: $PropType['string'];
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OfferedDescriptionCode'
+     *   display name: 'GovernanceStatus'
      */
-    readonly offeredDescriptionCode: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReceivedAt'
+     *   display name: 'GrossWeightKg'
      */
-    readonly receivedAt: $PropType['timestamp'] | undefined;
+    readonly grossWeightKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCategory'
+     *   display name: 'IntakeCode'
      */
-    readonly sourceCategory: $PropType['string'] | undefined;
+    readonly intakeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'IntakeStatus'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly intakeStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IntakeTimestamp'
+     */
+    readonly intakeTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Notes'
+     */
+    readonly notes: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -121,16 +160,16 @@ export interface CollectionIntake extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CollectionIntake';
-  primaryKeyApiName: 'intakeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CollectionIntake.ObjectSet;
     props: CollectionIntake.Props;
     linksType: CollectionIntake.Links;
     strictProps: CollectionIntake.StrictProps;
-    requiredProps: 'intakeId';
+    requiredProps: 'entityId';
     apiName: 'CollectionIntake';
-    description: 'An offered recycling consignment. Declared material and quantity describe the offer; received evidence and lifecycle status are recorded separately. An intake may yield no accepted lots.';
+    description: 'A recorded intake event capturing the receipt of waste or recyclable material at a collection point.';
     displayName: 'Collection Intake';
     icon: {
       type: 'blueprint';
@@ -138,85 +177,121 @@ export interface CollectionIntake extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      collectionIntake: $ObjectMetadata.Link<MaterialLot, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceIntakes: $ObjectMetadata.Link<MaterialLot, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'intakeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredMaterialCode'
+       *   display name: 'CanonicalTargetId'
        */
-      declaredMaterialCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredQuantity'
+       *   display name: 'CollectionPoint'
        */
-      declaredQuantity: $PropertyDef<'double', 'nullable', 'single'>;
+      collectionPoint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredUnit'
+       *   display name: 'CreatedAt'
        */
-      declaredUnit: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceKind'
+       *   display name: 'EgressPermitted'
        */
-      evidenceKind: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceRef'
+       *   display name: 'EntityId'
        */
-      evidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IntakeId'
+       *   display name: 'ExecutionMode'
        */
-      intakeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OfferedDescriptionCode'
+       *   display name: 'GovernanceStatus'
        */
-      offeredDescriptionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReceivedAt'
+       *   display name: 'GrossWeightKg'
        */
-      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      grossWeightKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCategory'
+       *   display name: 'IntakeCode'
        */
-      sourceCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      intakeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'IntakeStatus'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      intakeStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IntakeTimestamp'
+       */
+      intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Notes'
+       */
+      notes: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CollectionIntake';
     status: 'ACTIVE';
-    titleProperty: 'intakeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -226,7 +301,7 @@ export const CollectionIntake = {
   type: 'object',
   apiName: 'CollectionIntake',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'intakeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CollectionIntake',

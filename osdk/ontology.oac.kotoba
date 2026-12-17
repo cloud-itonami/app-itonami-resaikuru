@@ -1,0 +1,133 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-resaikuru
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiresaikuru.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-17")
+  (:authority "cloud-itonami/app-itonami-resaikuru")
+  (:iri-base "https://itonami.cloud/ns/itonami-resaikuru#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :itonami-resaikuru/CollectionIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-resaikuru/entityId)
+    (:required [:itonami-resaikuru/entityId :itonami-resaikuru/intakeCode :itonami-resaikuru/intakeStatus :itonami-resaikuru/collectionPoint :itonami-resaikuru/intakeTimestamp :itonami-resaikuru/grossWeightKg :itonami-resaikuru/notes])
+    (:invariant "An intake in REJECTED status must not have any linked MaterialLot derived from it.")
+    (:meaning "Governs the valid state transitions of a CollectionIntake from PENDING through ACCEPTED or REJECTED."))
+
+  (class :itonami-resaikuru/MaterialLot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-resaikuru/entityId)
+    (:required [:itonami-resaikuru/entityId :itonami-resaikuru/lotCode :itonami-resaikuru/lotStatus :itonami-resaikuru/materialCategory :itonami-resaikuru/netWeightKg :itonami-resaikuru/qualityGrade :itonami-resaikuru/qualityEvidenceRef])
+    (:invariant "A MaterialLot in CLOSED status must have at least one linked ProcessingRun with COMPLETED status.")
+    (:meaning "Ensures every MaterialLot maintains a complete traceable chain from source intakes through processing to recovered resources."))
+
+  (class :itonami-resaikuru/ProcessingRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-resaikuru/entityId)
+    (:required [:itonami-resaikuru/entityId :itonami-resaikuru/runCode :itonami-resaikuru/runStatus :itonami-resaikuru/facilityId :itonami-resaikuru/startedAt :itonami-resaikuru/completedAt :itonami-resaikuru/outputWeightKg])
+    (:invariant "A ProcessingRun with runStatus COMPLETED must have a non-null completedAt timestamp and a non-null outputWeightKg.")
+    (:meaning "Enforces that a ProcessingRun is only marked COMPLETED when all required output fields are populated."))
+
+  (class :itonami-resaikuru/RecoveredResource
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-resaikuru/entityId)
+    (:required [:itonami-resaikuru/entityId :itonami-resaikuru/resourceCode :itonami-resaikuru/resourceType :itonami-resaikuru/weightKg :itonami-resaikuru/recoveryTimestamp :itonami-resaikuru/destination])
+    (:invariant "A CustodyHandover with handoverStatus CONFIRMED must have a non-null evidenceRef matching the evidence reference pattern.")
+    (:meaning "Guarantees that every CustodyHandover carries verifiable evidence before confirming the transfer."))
+
+  (class :itonami-resaikuru/CustodyHandover
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-resaikuru/entityId)
+    (:required [:itonami-resaikuru/entityId :itonami-resaikuru/handoverCode :itonami-resaikuru/handoverStatus :itonami-resaikuru/transferTimestamp :itonami-resaikuru/evidenceRef :itonami-resaikuru/transferWeightKg])
+    (:invariant "A RecoveredResource must be linked to a ProcessingRun whose runStatus is COMPLETED.")
+    (:meaning "Validates that a RecoveredResource is only created when its producing ProcessingRun has reached COMPLETED status."))
+
+  (relation :itonami-resaikuru/intakeYieldsLot
+    (:from :itonami-resaikuru/CollectionIntake)
+    (:to :itonami-resaikuru/MaterialLot)
+    (:foreign-key :itonami-resaikuru/entityId))
+
+  (relation :itonami-resaikuru/lotProcessedByRun
+    (:from :itonami-resaikuru/MaterialLot)
+    (:to :itonami-resaikuru/ProcessingRun)
+    (:foreign-key :itonami-resaikuru/entityId))
+
+  (relation :itonami-resaikuru/runProducesResource
+    (:from :itonami-resaikuru/ProcessingRun)
+    (:to :itonami-resaikuru/RecoveredResource)
+    (:foreign-key :itonami-resaikuru/entityId))
+
+  (relation :itonami-resaikuru/resourceTransferredViaHandover
+    (:from :itonami-resaikuru/RecoveredResource)
+    (:to :itonami-resaikuru/CustodyHandover)
+    (:foreign-key :itonami-resaikuru/entityId))
+
+  (relation :itonami-resaikuru/lotCustodyLinked
+    (:from :itonami-resaikuru/MaterialLot)
+    (:to :itonami-resaikuru/CustodyHandover)
+    (:foreign-key :itonami-resaikuru/entityId))
+
+  (cross-relation :itonami-resaikuru/itonamiResaikuruToRepositoryAnchor
+    (:from :itonami-resaikuru/CollectionIntake)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-resaikuru/repositoryAnchorId))
+
+  (cross-relation :itonami-resaikuru/itonamiResaikuruToCanonicalParent
+    (:from :itonami-resaikuru/CollectionIntake)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-resaikuru/canonicalTargetId))
+
+  (action :itonami-resaikuru/record-collection-intake
+    (:target :itonami-resaikuru/CollectionIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new collection intake record with intake code, collection point, gross weight, and timestamp."))
+
+  (action :itonami-resaikuru/record-material-lot
+    (:target :itonami-resaikuru/MaterialLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new traceable material lot linked to source intakes, with material category and net weight."))
+
+  (action :itonami-resaikuru/record-processing-run
+    (:target :itonami-resaikuru/ProcessingRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new processing run at a specified facility, linking to material lots for processing."))
+
+  (action :itonami-resaikuru/record-recovered-resource
+    (:target :itonami-resaikuru/RecoveredResource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new recovered resource output from a processing run with type, weight, and destination."))
+
+  (action :itonami-resaikuru/record-custody-handover
+    (:target :itonami-resaikuru/CustodyHandover)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new custody handover event with evidence reference and transfer details."))
+
+  (action :itonami-resaikuru/update-material-lot-status
+    (:target :itonami-resaikuru/MaterialLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the lifecycle status of an existing material lot and optionally attaches quality or grade evidence references."))
+
+)

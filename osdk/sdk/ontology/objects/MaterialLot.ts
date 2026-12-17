@@ -4,7 +4,6 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CollectionIntake } from './CollectionIntake.js';
 import type { ProcessingRun } from './ProcessingRun.js';
 import type { CustodyHandover } from './CustodyHandover.js';
-import type { RecoveredResource } from './RecoveredResource.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,119 +19,96 @@ import type {
 
 export namespace MaterialLot {
   export type PropertyKeys =
-    | 'contaminationCode'
-    | 'contaminationEvidenceRef'
-    | 'contaminationStatus'
-    | 'evidenceKind'
-    | 'evidenceRef'
-    | 'inputRunId'
-    | 'lotId'
-    | 'materialCode'
-    | 'observedAt'
-    | 'observedQuantity'
-    | 'observedUnit'
-    | 'outputRunId'
-    | 'parentIntakeId'
-    | 'parentLotIds'
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'lotCode'
+    | 'lotStatus'
+    | 'materialCategory'
+    | 'netWeightKg'
+    | 'ontologyVerificationState'
     | 'qualityEvidenceRef'
     | 'qualityGrade'
-    | 'qualityStatus'
-    | 'quantityObservation'
-    | 'status';
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly inputLots: $SingleLinkAccessor<ProcessingRun>;
-    readonly materialLot: CustodyHandover.ObjectSet;
-    readonly materialLots: $SingleLinkAccessor<CollectionIntake>;
-    readonly outputLot: RecoveredResource.ObjectSet;
-    readonly outputLots: $SingleLinkAccessor<ProcessingRun>;
+    readonly custodyLinkedLots: CustodyHandover.ObjectSet;
+    readonly derivedLots: $SingleLinkAccessor<CollectionIntake>;
+    readonly processedLots: ProcessingRun.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContaminationCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contaminationCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContaminationEvidenceRef'
+     *   display name: 'CreatedAt'
      */
-    readonly contaminationEvidenceRef: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContaminationStatus'
+     *   display name: 'EgressPermitted'
      */
-    readonly contaminationStatus: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceKind'
+     *   display name: 'EntityId'
      */
-    readonly evidenceKind: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceRef'
+     *   display name: 'ExecutionMode'
      */
-    readonly evidenceRef: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InputRunId'
+     *   display name: 'GovernanceStatus'
      */
-    readonly inputRunId: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LotId'
+     *   display name: 'LotCode'
      */
-    readonly lotId: $PropType['string'];
+    readonly lotCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaterialCode'
+     *   display name: 'LotStatus'
      */
-    readonly materialCode: $PropType['string'] | undefined;
+    readonly lotStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'MaterialCategory'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly materialCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedQuantity'
+     *   display name: 'NetWeightKg'
      */
-    readonly observedQuantity: $PropType['double'] | undefined;
+    readonly netWeightKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedUnit'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observedUnit: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'OutputRunId'
-     */
-    readonly outputRunId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ParentIntakeId'
-     */
-    readonly parentIntakeId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ParentLotIds'
-     */
-    readonly parentLotIds: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,21 +124,21 @@ export namespace MaterialLot {
     /**
      *   property status: active
      *
-     *   display name: 'QualityStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly qualityStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityObservation'
+     *   display name: 'UpdatedAt'
      */
-    readonly quantityObservation: $PropType['string'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'ValidationDigest'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -184,16 +160,16 @@ export interface MaterialLot extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MaterialLot';
-  primaryKeyApiName: 'lotId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MaterialLot.ObjectSet;
     props: MaterialLot.Props;
     linksType: MaterialLot.Links;
     strictProps: MaterialLot.StrictProps;
-    requiredProps: 'lotId';
+    requiredProps: 'entityId';
     apiName: 'MaterialLot';
-    description: 'A traceable material lot with an evidenced observed quantity and unit, material code, optional evidenced quality or contamination, parent intake and optional parent-lot lineage. Missing observations remain explicit UNKNOWN and must not be replaced with zero.';
+    description: 'A traceable batch of material derived from one or more collection intakes, carrying quality and grade evidence.';
     displayName: 'Material Lot';
     icon: {
       type: 'blueprint';
@@ -201,103 +177,87 @@ export interface MaterialLot extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      inputLots: $ObjectMetadata.Link<ProcessingRun, false>;
-      materialLot: $ObjectMetadata.Link<CustodyHandover, true>;
-      materialLots: $ObjectMetadata.Link<CollectionIntake, false>;
-      outputLot: $ObjectMetadata.Link<RecoveredResource, true>;
-      outputLots: $ObjectMetadata.Link<ProcessingRun, false>;
+      custodyLinkedLots: $ObjectMetadata.Link<CustodyHandover, true>;
+      derivedLots: $ObjectMetadata.Link<CollectionIntake, false>;
+      processedLots: $ObjectMetadata.Link<ProcessingRun, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'lotId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContaminationCode'
+       *   display name: 'CanonicalTargetId'
        */
-      contaminationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContaminationEvidenceRef'
+       *   display name: 'CreatedAt'
        */
-      contaminationEvidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContaminationStatus'
+       *   display name: 'EgressPermitted'
        */
-      contaminationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceKind'
+       *   display name: 'EntityId'
        */
-      evidenceKind: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceRef'
+       *   display name: 'ExecutionMode'
        */
-      evidenceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InputRunId'
+       *   display name: 'GovernanceStatus'
        */
-      inputRunId: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LotId'
+       *   display name: 'LotCode'
        */
-      lotId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      lotCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaterialCode'
+       *   display name: 'LotStatus'
        */
-      materialCode: $PropertyDef<'string', 'nullable', 'single'>;
+      lotStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'MaterialCategory'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      materialCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedQuantity'
+       *   display name: 'NetWeightKg'
        */
-      observedQuantity: $PropertyDef<'double', 'nullable', 'single'>;
+      netWeightKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedUnit'
+       *   display name: 'OntologyVerificationState'
        */
-      observedUnit: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'OutputRunId'
-       */
-      outputRunId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ParentIntakeId'
-       */
-      parentIntakeId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ParentLotIds'
-       */
-      parentLotIds: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -313,25 +273,25 @@ export interface MaterialLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QualityStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      qualityStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityObservation'
+       *   display name: 'UpdatedAt'
        */
-      quantityObservation: $PropertyDef<'string', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'ValidationDigest'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.MaterialLot';
     status: 'ACTIVE';
-    titleProperty: 'lotId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -341,7 +301,7 @@ export const MaterialLot = {
   type: 'object',
   apiName: 'MaterialLot',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'lotId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MaterialLot',

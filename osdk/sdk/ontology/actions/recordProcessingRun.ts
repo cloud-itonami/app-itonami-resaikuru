@@ -11,50 +11,80 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordProcessingRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    evidenceKind: {
-      displayName: 'EvidenceKind';
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    evidenceRef: {
-      displayName: 'EvidenceRef';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    facilityRef: {
-      displayName: 'FacilityRef';
+    facilityId: {
+      displayName: 'FacilityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    outcome: {
-      displayName: 'Outcome';
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    processNoteCode: {
-      displayName: 'ProcessNoteCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    processType: {
-      displayName: 'ProcessType';
+    outputWeightKg: {
+      displayName: 'OutputWeightKg';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runCode: {
+      displayName: 'RunCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    runStatus: {
+      displayName: 'RunStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,51 +95,61 @@ export namespace recordProcessingRun {
       nullable: true;
       type: 'timestamp';
     };
-    status: {
-      displayName: 'Status';
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    updatedAt: {
-      displayName: 'UpdatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Record a processing run with facility reference, declared process type, lifecycle status, and optional timestamps. Missing completion remains unknown.
+   * Creates a new processing run at a specified facility, linking to material lots for processing.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly evidenceKind: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly evidenceRef: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly facilityRef: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly outcome: ActionParam.PrimitiveType<'string'>;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly processNoteCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly facilityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly processType: ActionParam.PrimitiveType<'string'>;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly runId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly outputWeightKg?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly runStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly updatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a processing run with facility reference, declared process type, lifecycle status, and optional timestamps. Missing completion remains unknown.
+     * Creates a new processing run at a specified facility, linking to material lots for processing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordProcessingRun.Params,
@@ -124,28 +164,33 @@ export namespace recordProcessingRun {
 }
 
 /**
- * Record a processing run with facility reference, declared process type, lifecycle status, and optional timestamps. Missing completion remains unknown.
+ * Creates a new processing run at a specified facility, linking to material lots for processing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
- * @param {ActionParam.PrimitiveType<"string">} evidenceKind
- * @param {ActionParam.PrimitiveType<"string">} evidenceRef
- * @param {ActionParam.PrimitiveType<"string">} facilityRef
- * @param {ActionParam.PrimitiveType<"string">} outcome
- * @param {ActionParam.PrimitiveType<"string">} [processNoteCode]
- * @param {ActionParam.PrimitiveType<"string">} processType
- * @param {ActionParam.PrimitiveType<"string">} runId
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} facilityId
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [outputWeightKg]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runCode
+ * @param {ActionParam.PrimitiveType<"string">} runStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"timestamp">} updatedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordProcessingRun extends ActionDefinition<recordProcessingRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordProcessingRun';
-    description: 'Record a processing run with facility reference, declared process type, lifecycle status, and optional timestamps. Missing completion remains unknown.';
+    description: 'Creates a new processing run at a specified facility, linking to material lots for processing.';
     displayName: 'Record Processing Run';
     modifiedEntities: {
       ProcessingRun: {
