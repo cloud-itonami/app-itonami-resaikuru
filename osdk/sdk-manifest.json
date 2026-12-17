@@ -1,0 +1,109 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.app-itonami-resaikuru",
+  "ontologyApiName": "app-itonami-resaikuru",
+  "ontologyDisplayName": "Resaikuru Resource Recovery Operations Ontology",
+  "ontologySha256": "dce2d78b5809ddf8ac0405d3583b5d57aa3be761db04ace0dca538d9ba92e2cd",
+  "sdkTreeSha256": "f3cc8b3f6857d33c35f82c56bfc9b2cdd8b94bdd90dd9969a5ab3351327f6471",
+  "fileCount": 24,
+  "objectTypeCount": 5,
+  "linkTypeCount": 10,
+  "actionTypeCount": 12,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "acf2d0fe0d37219d665cc4580043121dcdb4a92d771a4d02fdb0167e744a1fa0"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5513d053aeb252a73847e0de3c15acea4c8607c50c65c9df1abf686e780d9b78"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "66dfb677e622a176d1942c6098cc5abfdf74921bd13d23fab3a657391560039b"
+    },
+    {
+      "path": "sdk/ontology/actions/assignMaterialLotRunRelations.ts",
+      "sha256": "dc826c8bfc0fe1fab9a9057ec10d12cef717b4a2d841c479aa4a1ee3088e6bc1"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCollectionIntake.ts",
+      "sha256": "afccbaa7090298e29a39858c104c033e7b93c990e92a38b97113d82c0592be1c"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCustodyHandover.ts",
+      "sha256": "7c57757d2716513a08fc2abb5548c10a8955a5b736ea521f918dfeeac83e224e"
+    },
+    {
+      "path": "sdk/ontology/actions/recordMaterialLot.ts",
+      "sha256": "5c3dd9c13f222be3905d18a9c87d4a81349d66a8b9f426e3f79e1d2daabe5c03"
+    },
+    {
+      "path": "sdk/ontology/actions/recordMaterialLotQuality.ts",
+      "sha256": "915cf7e668e6ba4202562becde50dcdad6c0df95d290fde9acff293c0f6d7215"
+    },
+    {
+      "path": "sdk/ontology/actions/recordProcessingRun.ts",
+      "sha256": "41be9541e00bf9b819506c6c763b11abfbf8f5ddfca69f02b9947c5b16b174fd"
+    },
+    {
+      "path": "sdk/ontology/actions/recordRecoveredResource.ts",
+      "sha256": "18726988bc9dc2c1535272b6270e1b11842b06fb6450eebf67e9c5bb4d87dda3"
+    },
+    {
+      "path": "sdk/ontology/actions/updateCustodyHandover.ts",
+      "sha256": "c605a93c03f30e5e33b0dd1df95207d35d8a7b0b4421528afe2e647b121c82ad"
+    },
+    {
+      "path": "sdk/ontology/actions/updateIntakeStatus.ts",
+      "sha256": "95d11e97525ce4f2d2fc7d7ce668287bbb5a83040cb7dcd00b62c81c202ecabc"
+    },
+    {
+      "path": "sdk/ontology/actions/updateMaterialLotStatus.ts",
+      "sha256": "8967336a7ab1100fa7ee634cd1fa2b70ef7ee51b9c2dcea308f37d3e6977c886"
+    },
+    {
+      "path": "sdk/ontology/actions/updateProcessingRun.ts",
+      "sha256": "fc47bd03066397603c2dfc1b8cd7b069b8416bc25028cc67db22c41e2f66e7d2"
+    },
+    {
+      "path": "sdk/ontology/actions/updateRecoveredResource.ts",
+      "sha256": "f9274bd5ec59a64dfd3ac50329173ac228de03cd85a8bf40b31f54f98402b9be"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f93343234239ee277d2b3df6fd5510c8b5c8c6285ee2793379b62877e9ab907c"
+    },
+    {
+      "path": "sdk/ontology/objects/CollectionIntake.ts",
+      "sha256": "2f554030825a87ba6100878c1d0ffffe8ae5f9654172acb3742a3bd865d23113"
+    },
+    {
+      "path": "sdk/ontology/objects/CustodyHandover.ts",
+      "sha256": "d9ffa635ae4fb85fcf15d1e7bd8426d8814aa80d52f962ddfbac701a1ceda6fa"
+    },
+    {
+      "path": "sdk/ontology/objects/MaterialLot.ts",
+      "sha256": "ad9b16dd37cad2344b2c6abfda16cd0df97e08a82d37f3bca75f2bd8166a9825"
+    },
+    {
+      "path": "sdk/ontology/objects/ProcessingRun.ts",
+      "sha256": "63940bc17be840ec4692b607525251a378576d95a43d2c2d7199869e5cd9305e"
+    },
+    {
+      "path": "sdk/ontology/objects/RecoveredResource.ts",
+      "sha256": "63cda097a0ee79bcbf99914f1e6ef19ed5960f0de08bee80cb41fc8749cd58b4"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

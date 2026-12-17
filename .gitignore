@@ -1,0 +1,3 @@
+node_modules/
+osdk/sdk/dist/
+osdk/schema-lock.json
